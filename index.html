@@ -58,6 +58,7 @@
     footer { text-align: center; padding: 24px 16px; font-size: 12px; color: #71717a; border-top: 1px solid rgba(255,255,255,0.06); }
     @media (max-width: 600px) { .nav-links { display: none; } }
   </style>
+  <script type="module" src="model-viewer.min.js"></script>
 </head>
 <body>
   <header>
@@ -80,12 +81,12 @@
           <div><div class="stat-title">OBS Studio</div><div class="stat-sub">Прозрачный фон</div></div>
         </div>
       </div>
-      <div class="card showcase-box">
-        <div style="font-size: 38px; margin-bottom: 10px;">🎭</div>
-        <h3 style="font-size: 18px; font-weight: 700;">Студия Zeta3D</h3>
-        <p style="font-size: 13px; color: var(--muted); margin-top: 6px;">Индивидуальная настройка физики, коллайдеров на руках и эмоций под веб-камеру.</p>
+      <div class="card showcase-box" style="padding: 16px;">
+        <model-viewer src="img/avatar.glb" alt="3D-аватар Zeta" camera-controls auto-rotate rotation-per-second="20deg" shadow-intensity="1" camera-orbit="0deg 85deg 105%" style="width: 100%; height: 320px; border-radius: 14px; background: radial-gradient(circle, #241738 0%, #0e0e12 100%);"></model-viewer>
+        <p style="font-size: 12px; color: var(--muted); margin-top: 10px;">Покрути модель мышкой или пальцем на 360°</p>
         <div class="tags"><span class="tag">MToon Shader</span><span class="tag">52 BlendShapes</span><span class="tag">Spring Bones</span></div>
       </div>
+    </div>
     </div>
     <section id="works">
       <h2>Мои работы и тесты</h2>
@@ -160,5 +161,7 @@
   </script>
 </body>
 </html>
+
+
 
 
