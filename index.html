@@ -1,0 +1,491 @@
+﻿<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zeta3D — Настройка и сборка 3D-аватаров в Unity</title>
+  <script src="https://tailwindcss.com"></script>
+  <script src="https://cloudflare.com"></script>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow-x: hidden;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .glass {
+      background: rgba(24, 24, 27, 0.65);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(24, 24, 27, 0.8), rgba(15, 15, 20, 0.9));
+      border: 1px solid rgba(139, 92, 246, 0.18);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .glass-card:hover {
+      border-color: rgba(168, 85, 247, 0.6);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 40px -15px rgba(139, 92, 246, 0.28);
+    }
+    .gradient-text {
+      background: linear-gradient(135deg, #c084fc 0%, #38bdf8 50%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    #bg-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-500 selection:text-white">
+
+  <canvas id="bg-canvas"></canvas>
+
+  <!-- Навигация -->
+  <header class="fixed top-0 w-full z-50 glass">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2 text-xl font-extrabold tracking-tight">
+        <span class="w-3 h-3 rounded-full bg-purple-500 animate-pulse"></span>
+        <span>Zeta<span class="gradient-text">3D</span></span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-300">
+        <a href="#works" class="hover:text-white transition">Портфолио</a>
+        <a href="#services" class="hover:text-white transition">Услуги</a>
+        <a href="#pipeline" class="hover:text-white transition">Этапы работы</a>
+        <a href="#contact" class="hover:text-white transition">Контакты</a>
+      </nav>
+      <a href="#contact" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-sm font-semibold transition shadow-lg shadow-purple-600/25">
+        Связаться
+      </a>
+    </div>
+  </header>
+
+  <!-- Первый экран (Hero) -->
+  <section class="min-h-screen flex items-center pt-20 pb-16 px-6">
+    <div class="max-w-6xl mx-auto w-full grid lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass text-xs font-mono text-purple-300 border border-purple-500/30">
+          <span>UNITY • VRM • XR ANIMATOR • ANIMAZE</span>
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-extrabold leading-tight tracking-tight">
+          Настройка и сборка <br />
+          <span class="gradient-text">3D-аватаров</span> <br />
+          для витуберов и стримов
+        </h1>
+        <p class="text-zinc-400 text-lg max-w-xl leading-relaxed">
+          Профессиональная подготовка моделей в <strong>Unity</strong>: настройка шейдеров, живая мимика лица, плавная физика волос и одежды для <strong>XR Animator</strong>, <strong>Animaze</strong> и <strong>OBS</strong>.
+        </p>
+        <div class="flex flex-wrap gap-4 pt-2">
+          <a href="#works" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 font-semibold text-white transition shadow-lg shadow-purple-600/30">
+            Смотреть работы
+          </a>
+          <a href="#services" class="px-6 py-3.5 rounded-xl glass hover:bg-white/10 font-semibold text-zinc-200 transition">
+            Услуги и возможности
+          </a>
+        </div>
+        <div class="grid grid-cols-3 gap-6 pt-6 border-t border-white/10 max-w-lg">
+          <div>
+            <div class="text-2xl font-bold text-white">Unity</div>
+            <div class="text-xs text-zinc-400">Полная сборка и SDK</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-white">VTuber</div>
+            <div class="text-xs text-zinc-400">VRM / XR Animator / Animaze</div>
+          </div>
+          <div>
+            <div class="text-2xl font-bold text-white">OBS Studio</div><div class="text-xs text-zinc-400">Прозрачный фон и трекинг</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Визуальная карточка-превью справа -->
+      <div class="lg:col-span-5">
+        <div class="glass-card rounded-3xl p-6 relative overflow-hidden">
+          <div class="aspect-square rounded-2xl bg-gradient-to-br from-purple-900/40 via-zinc-900 to-sky-900/30 border border-white/10 flex flex-col items-center justify-center p-6 text-center">
+            <div class="w-20 h-20 rounded-2xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center mb-4 text-3xl">
+              🎭
+            </div>
+            <h3 class="text-lg font-bold text-white">Витрина Zeta3D</h3>
+            <p class="text-xs text-zinc-400 mt-2 max-w-xs">
+              Здесь будет превью твоего главного аватара (скриншот или GIF с физикой волос и мимикой)
+            </p>
+            <div class="mt-5 flex flex-wrap justify-center gap-2 text-[11px] font-mono">
+              <span class="px-2.5 py-1 rounded-md bg-purple-500/20 text-purple-300">MToon / Poiyomi</span>
+              <span class="px-2.5 py-1 rounded-md bg-sky-500/20 text-sky-300">BlendShapes</span>
+              <span class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300">Spring Bones</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Галерея работ -->
+  <section id="works" class="py-24 px-6">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-widest text-purple-400">Showcase</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold mt-2">Мои работы и проекты</h2>
+          <p class="text-zinc-400 mt-2">Примеры настройки аватаров в Unity для витубинга и стримов через веб-камеру.</p>
+        </div>
+
+        <!-- Фильтры -->
+        <div class="flex flex-wrap gap-2" id="filter-buttons">
+          <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white transition">Все</button>
+          <button data-filter="vrm" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold glass text-zinc-300 hover:text-white transition">VRM / Unity</button>
+          <button data-filter="vtuber" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold glass text-zinc-300 hover:text-white transition">VTuber (XR Animator / Animaze)</button>
+        </div>
+      </div>
+
+      <!-- Сетка карточек (сюда легко добавлять свои работы) -->
+      <div class="space-y-16" id="works-grid">
+
+        <!-- Блок 1: XR Animator -->
+        <div class="work-section space-y-6" data-category="xr">
+          <div class="flex items-center gap-3 border-b border-white/10 pb-3">
+            <span class="w-3 h-3 rounded-full bg-purple-500"></span>
+            <h3 class="text-2xl font-bold text-white">XR Animator</h3>
+            <span class="text-xs font-mono text-purple-300 bg-purple-500/15 px-2.5 py-0.5 rounded-full">Трекинг лица и рук</span>
+          </div>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="work-item glass-card rounded-2xl overflow-hidden flex flex-col">
+              <div class="h-60 bg-black relative overflow-hidden">
+                <video class="w-full h-full object-cover" controls preload="metadata" playsinline>
+                  <source src="img/xr.mp4" type="video/mp4">
+                </video>
+              </div>
+              <div class="p-6 space-y-3">
+                <h4 class="text-lg font-bold text-white">Аватар #1 — Физика и интерактивные коллайдеры</h4>
+                <p class="text-sm text-zinc-400 leading-relaxed">
+                  Полный трекинг через веб-камеру: настройка липсинка, физики волос/ушей/хвоста и коллайдеров на руках (волосы и плавники реагируют на касания).
+                </p>
+              </div>
+            </div>
+            <div class="glass-card rounded-2xl border-dashed border-purple-500/30 p-8 flex flex-col items-center justify-center text-center min-h-[280px]">
+              <span class="text-2xl mb-2">🎬</span>
+              <h4 class="font-bold text-zinc-300">Слот для следующей работы в XR Animator</h4>
+              <p class="text-xs text-zinc-500 mt-1 max-w-xs">Сюда добавим видео следующего настроенного аватара</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Блок 2: Animaze -->
+        <div class="work-section space-y-6" data-category="animaze">
+          <div class="flex items-center gap-3 border-b border-white/10 pb-3">
+            <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+            <h3 class="text-2xl font-bold text-white">Animaze</h3>
+            <span class="text-xs font-mono text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full">Прямой импорт VRM</span>
+          </div>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="work-item glass-card rounded-2xl overflow-hidden flex flex-col">
+              <div class="h-60 bg-black relative overflow-hidden">
+                <video class="w-full h-full object-cover" controls preload="metadata" playsinline>
+                  <source src="img/animaze.mp4" type="video/mp4">
+                </video>
+              </div>
+              <div class="p-6 space-y-3">
+                <h4 class="text-lg font-bold text-white">Аватар #1 — Чистые шейдеры MToon и мимика</h4>
+                <p class="text-sm text-zinc-400 leading-relaxed">
+                  Сборка VRM без ошибок импорта: сохранение оригинальных цветов, мягкие тени, моргание и переключение эмоций.
+                </p>
+              </div>
+            </div>
+            <div class="glass-card rounded-2xl border-dashed border-emerald-500/30 p-8 flex flex-col items-center justify-center text-center min-h-[280px]">
+              <span class="text-2xl mb-2">🎬</span>
+              <h4 class="font-bold text-zinc-300">Слот для следующей работы в Animaze</h4>
+              <p class="text-xs text-zinc-500 mt-1 max-w-xs">Сюда добавим видео следующего настроенного аватара</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Блок 3: VSeeFace -->
+        <div class="work-section space-y-6" data-category="vseeface">
+          <div class="flex items-center gap-3 border-b border-white/10 pb-3">
+            <span class="w-3 h-3 rounded-full bg-sky-500"></span>
+            <h3 class="text-2xl font-bold text-white">VSeeFace</h3>
+            <span class="text-xs font-mono text-sky-300 bg-sky-500/15 px-2.5 py-0.5 rounded-full">52 BlendShapes и физика</span>
+          </div>
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="work-item glass-card rounded-2xl overflow-hidden flex flex-col">
+              <div class="h-60 bg-black relative overflow-hidden">
+                <video class="w-full h-full object-cover" controls preload="metadata" playsinline>
+                  <source src="img/vseeface.mp4" type="video/mp4">
+                </video>
+              </div>
+              <div class="p-6 space-y-3">
+                <h4 class="text-lg font-bold text-white">Аватар #1 — Раздельное моргание и эмоции</h4>
+                <p class="text-sm text-zinc-400 leading-relaxed">
+                  Плавный трекинг головы, подмигивание каждым глазом по отдельности, кастомные выражения лица и физика хвоста/волос.
+                </p>
+              </div>
+            </div>
+            <div class="glass-card rounded-2xl border-dashed border-sky-500/30 p-8 flex flex-col items-center justify-center text-center min-h-[280px]">
+              <span class="text-2xl mb-2">🎬</span>
+              <h4 class="font-bold text-zinc-300">Слот для следующей работы в VSeeFace</h4>
+              <p class="text-xs text-zinc-500 mt-1 max-w-xs">Сюда добавим видео следующего настроенного аватара</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Услуги -->
+  <section id="services" class="py-24 px-6 bg-zinc-950/60 border-y border-white/5">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="text-xs font-mono uppercase tracking-widest text-sky-400">Services</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold mt-2">Чем я могу помочь</h2>
+        <p class="text-zinc-400 mt-3">Настройка аватаров под ключ для витуберов, стримеров и онлайн-общения через веб-камеру.</p>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-7 space-y-4">
+          <div class="w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-xl">⚙️</div>
+          <h3 class="text-xl font-bold">Сборка и конвертация</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Перенос готовой 3D-модели в Unity, правильная настройка скелета Humanoid, конвертация под формат VRM для XR Animator и Animaze.
+          </p>
+          <ul class="text-xs text-zinc-300 space-y-2 pt-2 border-t border-white/10">
+            <li>• Настройка костей и позы</li>
+            <li>• Базовый LipSync и моргание</li>
+            <li>• Экспорт готового файла .vrm</li>
+          </ul>
+        </div>
+        <div class="glass-card rounded-2xl p-7 space-y-4 relative border-purple-500/40">
+          <span class="absolute top-4 right-4 px-2.5 py-0.5 rounded-full bg-purple-600 text-[10px] font-bold uppercase">Популярное</span>
+          <div class="w-12 h-12 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-xl">✨</div>
+          <h3 class="text-xl font-bold">Полная настройка «Под ключ»</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Глубокая проработка аватара: аниме-шейдеры, физика волос, ушей и одежды, коллайдеры взаимодействия и меню эмоций.
+          </p>
+          <ul class="text-xs text-zinc-300 space-y-2 pt-2 border-t border-white/10">
+            <li>• Шейдеры MToon / Poiyomi</li>
+            <li>• Плавные Плавные VRM Spring Bones</li>
+            <li>• Настройка эмоций и переключателей одежды</li>
+          </ul>
+        </div>
+        <div class="glass-card rounded-2xl p-7 space-y-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xl">🎥</div>
+          <h3 class="text-xl font-bold">Настройка VTuber-трекинга</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Подготовка модели и программ для стримов в Discord, OBS или YouTube через веб-камеру без дорогого VR-оборудования.
+          </p>
+          <ul class="text-xs text-zinc-300 space-y-2 pt-2 border-t border-white/10">
+            <li>• Настройка XR Animator / Animaze</li>
+            <li>• Вывод прозрачного фона в OBS</li>
+            <li>• Калибровка мимики и рук</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Этапы -->
+  <section id="pipeline" class="py-24 px-6">
+    <div class="max-w-6xl mx-auto">
+      <h2 class="text-3xl font-extrabold text-center mb-14">Как проходит работа</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="glass rounded-2xl p-6">
+          <span class="font-mono text-2xl font-bold text-purple-400">01</span>
+          <h4 class="font-bold text-white mt-3">Задача и файлы</h4>
+          <p class="text-xs text-zinc-400 mt-2 leading-relaxed">Обсуждаем, под какую программу нужен аватар (XR Animator, Animaze, OBS) и проверяем исходники.</p>
+        </div>
+        <div class="glass rounded-2xl p-6">
+          <span class="font-mono text-2xl font-bold text-sky-400">02</span>
+          <h4 class="font-bold text-white mt-3">Сборка в Unity</h4>
+          <p class="text-xs text-zinc-400 mt-2 leading-relaxed">Настраиваю материалы, свет, физику костей, мимику и проверяю отсутствие ошибок в проекте.</p>
+        </div>
+        <div class="glass rounded-2xl p-6">
+          <span class="font-mono text-2xl font-bold text-indigo-400">03</span>
+          <h4 class="font-bold text-white mt-3">Демонстрация</h4>
+          <p class="text-xs text-zinc-400 mt-2 leading-relaxed">Записываю видео-тест движений, физики и эмоций аватара, при необходимости вношу правки.</p>
+        </div>
+        <div class="glass rounded-2xl p-6">
+          <span class="font-mono text-2xl font-bold text-emerald-400">04</span>
+          <h4 class="font-bold text-white mt-3">Готовый результат</h4>
+          <p class="text-xs text-zinc-400 mt-2 leading-relaxed">Передаю готовый файл (.vrm, .unitypackage) и помогаю подключить его в вашу программу для стрима.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Контакты -->
+  <section id="contact" class="py-20 px-6">
+    <div class="max-w-4xl mx-auto glass-card rounded-3xl p-8 sm:p-12 text-center space-y-6">
+      <span class="px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-mono">Zeta3D Studio</span>
+      <h2 class="text-3xl sm:text-4xl font-extrabold">Готовы обсудить ваш аватар?</h2>
+      <p class="text-zinc-400 max-w-lg mx-auto text-sm sm:text-base">
+        Раздел контактов подготовлен — сюда мы добавим твои рабочие ссылки (FunPay, Telegram или Discord), когда ты будешь готов принимать заказы.
+      </p>
+      <div>
+        <a href="#contact" onclick="alert('Сюда добавим твою ссылку на FunPay или Telegram, когда будешь готов!')" class="inline-block px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 font-semibold text-sm transition">
+          Написать (скоро)
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="py-8 px-6 border-t border-white/5 text-center text-xs text-zinc-500">
+    © 2026 Zeta3D • UNITY • VRM • XR ANIMATOR • ANIMAZE
+  </footer>
+
+  <script>
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const workItems = document.querySelectorAll('.work-item');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => {
+          b.classList.remove('bg-purple-600', 'text-white');
+          b.classList.add('glass', 'text-zinc-300');
+        });
+        btn.classList.add('bg-purple-600', 'text-white');
+        btn.classList.remove('glass', 'text-zinc-300');
+
+        const filter = btn.dataset.filter;
+        workItems.forEach(item => {
+          const categories = item.dataset.category;
+          if (filter === 'all' || categories.includes(filter)) {
+            item.style.display = 'flex';
+          } else {
+            item.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    const canvas = document.getElementById('bg-canvas');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const geometry = new THREE.IcosahedronGeometry(2.2, 1);
+    const material = new THREE.MeshBasicMaterial({
+      color: 0x8b5cf6,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.16
+    });
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(2.5, 0.2, -2);
+    scene.add(mesh);
+
+    const particlesGeo = new THREE.BufferGeometry();
+    const count = 350;
+    const positions = new Float32Array(count * 3);
+    for (let i = 0; i < count * 3; i++) {
+      positions[i] = (Math.random() - 0.5) * 18;
+    }
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    const particlesMat = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.03, transparent: true, opacity: 0.5 });
+    const particles = new THREE.Points(particlesGeo, particlesMat);
+    scene.add(particles);
+
+    camera.position.z = 5;
+
+    let mouseX = 0, mouseY = 0;
+    document.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 0.5;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 0.5;
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      mesh.rotation.x += 0.002;
+      mesh.rotation.y += 0.003;
+      particles.rotation.y -= 0.0008;
+      camera.position.x += (mouseX - camera.position.x) * 0.05;
+      camera.position.y += (-mouseY - camera.position.y) * 0.05;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+  <!-- FAQ -->
+  <section id="faq" class="py-20 px-6 border-t border-white/5">
+    <div class="max-w-4xl mx-auto space-y-6">
+      <h2 class="text-3xl font-extrabold text-center mb-10">Частые вопросы</h2>
+      <div class="glass rounded-2xl p-6 space-y-2">
+        <h4 class="font-bold text-white">Какие форматы моделей вы принимаете?</h4>
+        <p class="text-sm text-zinc-400">Работаю с готовыми моделями в форматах <b>.fbx</b>, <b>.vrm</b>, <b>.unitypackage</b> и проектами из VRoid Studio.</p>
+      </div>
+      <div class="glass rounded-2xl p-6 space-y-2">
+        <h4 class="font-bold text-white">Подойдёт ли аватар для стримов без VR-шлема?</h4>
+        <p class="text-sm text-zinc-400">Да! Настраиваю модели под веб-камеру и трекинг рук в <b>XR Animator</b> и <b>Animaze</b> с выводом на прозрачный фон в OBS.</p>
+      </div>
+      <div class="glass rounded-2xl p-6 space-y-2">
+        <h4 class="font-bold text-white">Что я получу в итоге?</h4>
+        <p class="text-sm text-zinc-400">Готовый протестированный файл <b>.vrm</b> или <b>.unitypackage</b>, видео-демонстрацию физики и при необходимости загрузку в ваш аккаунт VRChat.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Модальное окно деталей работы -->
+  <div id="work-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-3xl max-w-lg w-full p-7 relative space-y-4">
+      <button id="close-modal" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm">✕</button>
+      <span id="modal-tag" class="inline-block px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-mono"></span>
+      <h3 id="modal-title" class="text-2xl font-extrabold text-white"></h3>
+      <p id="modal-desc" class="text-sm text-zinc-300 leading-relaxed"></p>
+      <div class="p-4 rounded-2xl bg-black/40 border border-white/10 text-xs text-zinc-400 space-y-1 font-mono">
+        <div>• Платформа: Unity 2022 LTS</div>
+        <div>• Физика: Плавные VRM Spring Bones + коллайдеры</div>
+        <div>• Трекинг: 52 BlendShapes + LipSync</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('work-modal');
+    document.querySelectorAll('.work-item').forEach(card => {
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', () => {
+        document.getElementById('modal-title').textContent = card.querySelector('h3').textContent;
+        document.getElementById('modal-desc').textContent = card.querySelector('p').textContent;
+        const badge = card.querySelector('span.absolute');
+        document.getElementById('modal-tag').textContent = badge ? badge.textContent.trim() : 'Zeta3D Project';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      });
+    });
+    document.getElementById('close-modal').onclick = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+    modal.onclick = (e) => { if (e.target === modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); } };
+  </script>
+<script>
+    document.querySelectorAll('.f-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.f-btn').forEach(b => {
+          b.classList.remove('bg-purple-600', 'text-white');
+          b.classList.add('glass', 'text-zinc-300');
+        });
+        btn.classList.add('bg-purple-600', 'text-white');
+        btn.classList.remove('glass', 'text-zinc-300');
+        const f = btn.dataset.f;
+        document.querySelectorAll('.work-section').forEach(sec => {
+          sec.style.display = (f === 'all' || sec.dataset.category === f) ? 'block' : 'none';
+        });
+      });
+    });
+  </script>
+</body>
+</html>
+
+
+
+
